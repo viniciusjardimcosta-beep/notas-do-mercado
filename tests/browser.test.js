@@ -264,6 +264,22 @@ function nota(itens, data, loja) {
   }
   console.log('ok   SEFAZ recusa o QR (CSC inválido): mensagem clara');
 
+  // 6e3a) erro 227 (DigestValue inconsistente, nota emitida em contingência): mesma saída do 101
+  {
+    const cx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const pg = await cx.newPage();
+    await pg.route('https://notas-proxy.caderninhodomercado.workers.dev/**', route => route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: '227 - DigestValue informado no QR Code inconsistente com dado constante da NFCe.' }));
+    await pg.goto(base);
+    await pg.click('text=Entendi, começar');
+    await pg.fill('input[type=text]', 'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=' + chRS + '|2|1|1|ABC');
+    await pg.click('text=Buscar nota');
+    await pg.waitForSelector('#manual-csc');
+    const t227 = await pg.innerText('#view');
+    assert.ok(/não aceitou o código impresso no cupom/.test(t227) && !/Não consegui achar itens/.test(t227), t227);
+    await cx.close();
+  }
+  console.log('ok   erro 227 (assinatura do QR): mesma mensagem e cadastro à mão');
+
   // 6e3b) da mensagem do QR recusado direto para o cadastro rápido só com o total
   {
     const cx = await browser.newContext({ viewport: { width: 390, height: 800 } });

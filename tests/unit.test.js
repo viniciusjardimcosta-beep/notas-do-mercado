@@ -565,4 +565,11 @@ t('resumo por categoria: com mês escolhido usa só aquele mês, mesmo fora da j
   assert.strictEqual(soma(C.categoryTotals(P, {}, {})), 10, 'sem mês: janela de 12 meses');
   assert.strictEqual(C.monthKey('2026-11-05'), '2026-11');
 });
+t('sw.js não pode estar vazio: tem nome de cache, lista de arquivos e tratamento de fetch', () => {
+  const sw = require('fs').readFileSync(require('path').join(__dirname, '../app/sw.js'), 'utf8');
+  assert.ok(sw.length > 500, 'sw.js vazio ou truncado');
+  assert.ok(/const CACHE = 'notas-v\d+'/.test(sw));
+  assert.ok(/addEventListener\('fetch'/.test(sw) && /addEventListener\('install'/.test(sw));
+  ['index.html', 'app.js', 'core.js', 'parser.js', 'jsQR.js'].forEach(f => assert.ok(sw.indexOf('./' + f) >= 0, f));
+});
 console.log('\n' + n + ' testes passaram' + (process.exitCode ? ' (com falhas)' : ''));

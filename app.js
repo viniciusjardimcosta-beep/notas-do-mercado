@@ -9,7 +9,7 @@
     get: function () { try { return localStorage.getItem(KEY); } catch (e) { return mem[KEY] || null; } },
     set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) { mem[KEY] = v; } }
   };
-  const VERSION = '0.20.1';
+  const VERSION = '0.20.2';
   const CFG = window.NOTAS_CONFIG || {};
   const defaults = { purchases: [], overrides: {}, cutMap: {}, corte: 20, proxy: '', auto: true, seen: false, lastBackup: '', backupSnooze: '', merges: {}, separate: {}, names: {}, noMerge: {}, meta: 0, listaSel: {}, listaFora: {}, lista: [], pendentes: [] };
   let editMeta = false; // formulário da meta mensal aberto na tela inicial
@@ -688,8 +688,9 @@
       lastRead.summary = 'SEFAZ ainda não recebeu a nota (238)';
       return avisoTentarDepois(msg, 'A SEFAZ ainda não recebeu esta nota. Mercados menores às vezes enviam depois, em minutos ou até no dia seguinte.', NFParser.extractChave(origem || ''), (String(origem || '').match(/https?:\/\/[^\s"'<>]+/i) || [])[0], ufOrigem);
     }
-    if (/CSC inv[aá]lido/i.test(text) && !/Vl\.?\s*Unit|txtTit/i.test(text)) {
-      lastRead.summary = 'SEFAZ recusou o QR Code (CSC inválido)';
+    const recusouQR = /CSC inv[aá]lido/i.test(text) || /\b227\b[^\n]{0,80}DigestValue/i.test(text);
+    if (recusouQR && !/Vl\.?\s*Unit|txtTit/i.test(text)) {
+      lastRead.summary = /DigestValue/i.test(text) ? 'SEFAZ recusou o QR Code (assinatura da nota, 227)' : 'SEFAZ recusou o QR Code (CSC inválido)';
       const k = NFParser.extractChave(origem || '');
       say(msg, 'Não consegui abrir esta nota pelo QR Code: a SEFAZ não aceitou o código impresso no cupom. Isso acontece às vezes e não é problema do seu celular. Você pode registrar o gasto à mão, em 1 minuto.' + dicaUf(ufOrigem), true);
       msg.append(h('div', { style: 'margin-top:8px' }, h('button', { class: 'primary', id: 'manual-csc', text: 'Registrar só o total', onclick: function () { abrirManual(k); } })));

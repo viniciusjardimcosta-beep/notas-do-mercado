@@ -232,3 +232,6 @@ O cadastro "só o total" ganhou o bloco recolhido "Adicionar os itens (opcional)
 
 ## v0.20.1
 No cadastro à mão, o campo de preço do item vira "Preço do kg" (KG) ou "Preço da unidade" (UN), a instrução cita a coluna VL.UNIT do cupom e cada linha mostra na hora "Total do item: R$ …". Motivo: um teste digitou o total pago (14,93) no campo de preço unitário e o app calculou 1,255 × 14,93 = 18,74.
+
+## v0.20.2 — erro 227 (assinatura do QR não confere)
+Notas emitidas em contingência podem voltar da SEFAZ com "227 - DigestValue informado no QR Code inconsistente com dado constante da NFCe". Antes o app mostrava "Não consegui achar itens"; agora segue o mesmo caminho do erro 101: mensagem sem culpa e botão "Registrar só o total". O relatório de erro registra "assinatura da nota, 227". O Worker não mudou.
