@@ -23,7 +23,7 @@ Arquivos na raiz do repositório (é o que o GitHub Pages publica):
 - `conheca/`: página de apresentação, HTML e CSS puros, sem JavaScript.
 - `worker.js`: proxy do Cloudflare. **Mudanças nele só valem depois que a pessoa responsável cola o código no painel do Cloudflare e faz o deploy.** Avise isso sempre.
 - `ler-metricas.js`: lê o contador anônimo por estado (precisa de token do Cloudflare, nunca colocar o token no repositório).
-- `tests/` e `rodar-testes.sh`.
+- `tests/`, `rodar-testes.sh` e `publicar.sh`.
 
 ## Testes
 
@@ -36,9 +36,9 @@ Rode `./rodar-testes.sh` na raiz. Requer Node e `playwright` com Chromium. O scr
 ## Como publicar
 
 1. Mostre a mudança à pessoa responsável (o que mudou, como fica na tela, como testar no celular) e **espere o "pode publicar"**. Não publique por conta própria.
-2. Aumente `VERSION` em `app.js` e troque o nome do cache em `sw.js` (`notas-vNN`), senão o celular continua com a versão antiga.
-3. Atualize o `README.md` com uma seção curta sobre a mudança.
-4. Commit em português, no imperativo e curto, com a versão no título (ex.: `v0.20.1: preço do kg e total do item no cadastro à mão`). Depois `git pull --rebase` e `git push`.
+2. Use `./publicar.sh VERSAO "título curto" "texto do README"`. Ele roda os testes, aumenta `VERSION` em `app.js` e o cache em `sw.js` (`notas-vNN`, sempre juntos, senão o celular continua com a versão antiga), acrescenta a seção no `README.md` e confere que nenhum arquivo ficou vazio. Sem `--enviar` ele só prepara.
+3. Com `--enviar` ele faz o commit em português, no imperativo e curto, com a versão no título (ex.: `v0.20.1: preço do kg e total do item no cadastro à mão`), e depois `git pull --rebase` e `git push`. Linhas extras no fim do commit vão na variável `RODAPE_COMMIT`.
+4. Nunca edite `sw.js` com comando que reescreve o arquivo sem conferir o resultado: ele já ficou vazio por engano e o app perdeu a abertura sem internet. Há teste para isso (`tests/unit.test.js` e o teste de abrir sem internet em `tests/browser.test.js`).
 5. Diga à pessoa quanto o GitHub Pages leva (1 a 2 minutos), que o celular pode precisar de duas aberturas do app, e como conferir.
 
 ## Regras de código

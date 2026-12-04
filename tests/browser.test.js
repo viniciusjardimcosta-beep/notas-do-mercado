@@ -963,6 +963,28 @@ function nota(itens, data, loja) {
   }
 
   // 7) captura de tela para conferir o visual
+  // 6z) abre sem internet: depois da primeira visita, o serviço de cache (sw.js) responde sozinho.
+  // Usa um servidor só deste teste e o desliga de verdade, para não depender de simulação de rede.
+  {
+    const srv2 = http.createServer(server.listeners('request')[0]);
+    await new Promise(r => srv2.listen(0, r));
+    const base2 = 'http://localhost:' + srv2.address().port + '/';
+    const cx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const pg = await cx.newPage();
+    await pg.goto(base2);
+    await pg.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+    await pg.evaluate(() => localStorage.setItem('notas.v1', JSON.stringify({ seen: true, auto: false })));
+    await pg.reload(); // já com o cache preenchido
+    await pg.waitForSelector('#view');
+    await new Promise(r => srv2.close(r));
+    if (srv2.closeAllConnections) srv2.closeAllConnections();
+    await pg.reload();
+    await pg.waitForSelector('nav button[data-t=home]');
+    assert.ok(/Caderninho|Início|Adicionar/.test(await pg.innerText('body')), 'app não abriu sem internet');
+    await cx.close();
+  }
+  console.log('ok   abre sem internet (cache do sw.js)');
+
   await page.click('nav button[data-t=home]');
   await page.screenshot({ path: path.join(__dirname, 'home.png'), fullPage: true });
 
